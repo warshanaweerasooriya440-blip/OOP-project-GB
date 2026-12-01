@@ -1,0 +1,34 @@
+Controller (AnalysisEngine):
+The entry point of the module. It picks the right analyzer (pickStrategy), runs the session analysis (analyzeSession), computes section averages and the overall score, and produces a SessionResults object. It uses AnalysisStrategy<T> and throws noResponseException if responses are empty.
+
+Strategy Interface & Template Hierarchy (AnalysisStrategy<T> 
+→
+→ BaseAnalysis<T>):
+
+AnalysisStrategy<T> (<<interface>>) defines a single analyze(...) contract so all analyzers can be used polymorphically.
+BaseAnalysis<T> (<<abstract>>) implements AnalysisStrategy<T> and holds shared HashMap-based methods (count, percentage, mode).
+Subclasses:
+RatingAnalysis extends BaseAnalysis<Integer> and adds numerical math (mean, median, stDev), creating a RatingQuestionResult.
+CategoryAnalysis extends BaseAnalysis<Object> for MCQ and Yes/No questions, creating a CategoryQuestionResult.
+
+Result Models (QuestionResult Hierarchy):
+
+QuestionResult (<<abstract>>) holds common encapsulated fields (questionId, responseCount) with public getters.
+RatingQuestionResult and CategoryQuestionResult extend QuestionResult to store type-specific stats (mean, median, mode, standardDeviation, distribution vs. percentages, modeOption).
+
+Aggregation Containers (SessionResults & SectionResults):
+
+SessionResults contains a list of SectionResults plus responseRate and overallScore.
+SectionResults contains a list of QuestionResult objects plus sectionAverageScore.
+
+UML Arrows Used:
+
+Dashed line + hollow triangle (<|..): Implements interface (BaseAnalysis implements AnalysisStrategy).
+Solid line + hollow triangle (<|--): Inheritance / extends (RatingAnalysis extends BaseAnalysis; RatingQuestionResult extends QuestionResult).
+Hollow diamond (o--): Aggregation / "contains" (SessionResults 
+→
+→ SectionResults 
+→
+→ QuestionResult).
+Dashed arrow (..>): Dependency (uses, creates, throws).
+- / +: private attributes (encapsulation) and public methods
