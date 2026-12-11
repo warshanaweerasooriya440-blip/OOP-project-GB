@@ -1,0 +1,47 @@
+STUDENT FEEDBACK REPORT
+=======================
+Module Name       : Object Oriented Programming
+Module Code       : EC2493
+Lecturer          : Perera
+Semester          : 2026 Semester 2
+Response Rate     : 82.50%
+Overall Score     : 3.90 / 5
+
+1. REPORT SUMMARY
+=================
+This report presents the student feedback for Object Oriented Programming (EC2493).
+Number of sections: 2
+
+2. SECTION RESULTS
+==================
+Section: Lecturer
+Average Score: 4.40 / 5
+Question Details:
+  - Explanations given by the lecturer : 4.50 / 5
+  - Responds to students' questions : 3.90 / 5
+  - Comes to class on time : 4.80 / 5
+
+Section: Module
+Average Score: 3.40 / 5
+Question Details:
+  - Course materials are well prepared : 4.10 / 5
+  - Workload of the subject : 3.20 / 5
+  - Resources available when needed : 2.80 / 5
+
+3. KEY STRENGTHS
+================
+- Comes to class on time (4.8)
+- Explanations given by the lecturer (4.5)
+- Course materials are well prepared (4.1)
+
+4. AREAS FOR IMPROVEMENT
+========================
+- Resources available when needed (2.8)
+- Workload of the subject (3.2)
+- Responds to students' questions (3.9)
+
+5. ANONYMOUS STUDENT COMMENTS
+=============================
+1. Great module
+
+Generated automatically by the Student Feedback System.

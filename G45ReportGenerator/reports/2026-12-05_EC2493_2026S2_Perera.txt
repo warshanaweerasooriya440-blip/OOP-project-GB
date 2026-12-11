@@ -1,0 +1,6 @@
+REPORT: EC2493 Object Oriented Programming
+Lecturer: Perera
+Semester: 2026 Semester 2
+Overall score: 3.9
+Strengths: [Comes to class on time (4.8), Explanations given by the lecturer (4.5), Course materials are well prepared (4.1)]
+Improvements: [Resources available when needed (2.8), Workload of the subject (3.2), Responds to students' questions (3.9)]
