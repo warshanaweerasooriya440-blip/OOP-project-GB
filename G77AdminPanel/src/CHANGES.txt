@@ -1,0 +1,35 @@
+Java files: 51 -> 7 (5 code files + the demo main + the self-test)
+
+Every class name, method and behaviour is the same as before. Each file holds the classes of one
+layer as public static nested classes (class Domain { class Module ... }).
+
+  domain/Domain.java            Module, LIC, Semester, SessionStatus, FeedbackSession, AccessCodeBatch,
+                                CodeSummary, AlertType, Alert
+  common/Common.java            ValidationException, SessionStateException, ResourceNotFoundException,
+                                ModuleRequest, LICRequest, SemesterRequest, SessionRequest, QuestionType,
+                                QuestionRequest, Rules, IdGenerator, AdminConfig
+  repository/Repositories.java  6 repository interfaces + 6 InMemory... classes
+  service/Services.java         RequestValidator, ModuleService, LICService, SemesterService, QuestionFactory,
+                                QuestionBankService, SessionClosedListener, SessionService, CodeGenerator,
+                                SecureCodeGenerator, QrCodeGenerator, PlaceholderQrCodeGenerator, AccessCodeService
+  stub/Stubs.java               Questions, Rate_type_question, MCQ, Text_Question (stand-ins for G8)
+  G77_Admin_Panel.java          the demo (main)
+  AdminSelfTest.java            the self-test
+
+Packages exception, request, util, config and repository.memory no longer exist; their classes are in
+common and repository. The layers domain, repository, service, stub and common are kept.
+
+New in this version: SessionClosedListener (Observer pattern). SessionService.addSessionClosedListener(...)
+registers a listener (G19, G45). It is told when an OPEN session closes, by closeSession or by the
+schedule. A failing listener is logged and does not stop the close or the other listeners.
+
+How to import a nested class (NetBeans does it for you with Alt+Enter):
+  import com.feedback.admin.domain.Domain.Module;
+  import com.feedback.admin.common.Common.ValidationException;
+
+Checked: compiles (Java 21), the demo runs with the same output as before, AdminSelfTest prints
+"73 passed, 0 failed" (67 old checks + 6 for the listener).
+
+IMPORTANT: delete the whole old src folder first (in NetBeans and on GitHub) and use this src folder.
+Otherwise the old files and the new ones clash (duplicate classes).
+config/admin.properties and target/ are not in this zip (do not commit them).
