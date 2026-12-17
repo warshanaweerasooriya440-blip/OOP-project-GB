@@ -1,0 +1,40 @@
+=== COMMENT ANALYSIS SUMMARY ===
+Total Valid Comments: 6
+Positive Comments: 3
+Neutral Comments: 1
+Negative Comments: 2
+
+--- Keyword Frequencies ---
+good: 2
+confusing: 2
+pace: 2
+bit: 1
+lab: 1
+instructions: 1
+too: 1
+rushed: 1
+helpful: 1
+slides: 1
+tutorial: 1
+on: 1
+sessions: 1
+though: 1
+available: 1
+lectures: 1
+clear: 1
+felt: 1
+great: 1
+fast: 1
+labs: 1
+slow: 1
+examples: 1
+overall: 1
+time: 1
+
+--- Anonymized Comments ---
+1. [POSITIVE] Lectures are clear and very helpful, though labs felt a bit fast.
+2. [NEGATIVE] Very confusing tutorial instructions and too rushed.
+3. [POSITIVE] Good pace overall.
+4. [NEUTRAL] Slides are available on time.
+5. [NEGATIVE] Lab sessions are slow and confusing
+6. [POSITIVE] Good examples and great pace

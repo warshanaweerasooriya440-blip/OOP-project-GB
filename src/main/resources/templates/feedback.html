@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anonymous Student Feedback</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; color: #222; }
+        .card { max-width: 640px; margin: 0 auto; background: #fff; padding: 24px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+        h1 { margin-top: 0; font-size: 1.4rem; color: #1a3a6b; }
+        .badge { display: inline-block; background: #e8f0fe; color: #1a3a6b; padding: 4px 10px; border-radius: 12px; font-size: 0.85rem; margin-bottom: 16px; }
+        .field { margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid #f0f0f0; }
+        .sec { font-size: 0.78rem; text-transform: uppercase; color: #666; letter-spacing: 0.04em; margin-bottom: 3px; }
+        label.qlabel { display: block; font-weight: bold; margin-bottom: 8px; font-size: 0.96rem; }
+        .req { color: #c62828; }
+        input[type="text"], select, textarea { width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 0.95rem; }
+        .radio-row { display: flex; gap: 14px; flex-wrap: wrap; }
+        .radio-row label { font-weight: normal; display: flex; align-items: center; gap: 4px; margin-bottom: 0; }
+        button { background: #1a3a6b; color: #fff; border: none; padding: 11px 22px; border-radius: 6px; font-size: 1rem; cursor: pointer; width: 100%; }
+        button:hover { background: #12294d; }
+        .success { background: #e6f4ea; border: 1px solid #a8dab5; color: #137333; padding: 14px; border-radius: 8px; margin-bottom: 16px; }
+        .stats { background: #f8f9fa; border: 1px solid #e0e0e0; padding: 14px; border-radius: 8px; margin-bottom: 16px; font-size: 0.92rem; }
+        .stat-item { margin-top: 8px; padding-top: 8px; border-top: 1px solid #e5e5e5; }
+        .empty { background: #fff8e1; border: 1px solid #ffe082; color: #795548; padding: 14px; border-radius: 8px; margin-bottom: 16px; }
+        .note { font-size: 0.8rem; color: #666; margin-top: 10px; }
+        a.link { color: #1a3a6b; text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>Anonymous Student Feedback Form</h1>
+    <div class="badge" th:text="'Session: ' + ${sessionId}">Session: SES-0001</div>
+
+    <div th:if="${submitted}">
+        <div class="success">
+            <strong>Thank you!</strong> Your anonymous feedback has been recorded. No personal information was stored.
+        </div>
+
+        <div class="stats">
+            <strong>Live Session Stats (G9 Analysis Engine)</strong> — Total submissions: <span th:text="${totalCount}">1</span>
+            <div class="stat-item" th:each="s : ${liveStats}">
+                <strong th:text="${s.questionId} + ': ' + ${s.questionText}">Q1</strong>
+                <span th:text="' (' + ${s.count} + ' response(s))'"></span><br>
+                <span th:text="${s.summary}">-</span>
+            </div>
+        </div>
+
+        <p><a class="link" th:href="@{/feedback(session=${sessionId})}">Submit another response</a> &nbsp;|&nbsp;
+           <a class="link" href="/">Back to Admin Panel</a></p>
+    </div>
+
+    <div th:unless="${submitted}">
+        <div th:if="${#lists.isEmpty(questions)}" class="empty">
+            No questions are assigned to this session yet. Please add and assign questions in the Admin Panel.
+            <p><a class="link" href="/">Back to Admin Panel</a></p>
+        </div>
+
+        <form th:unless="${#lists.isEmpty(questions)}" method="post" action="/feedback">
+            <input type="hidden" name="session" th:value="${sessionId}"/>
+
+            <div class="field">
+                <label class="qlabel" for="accessCode">Access Code (optional for demo)</label>
+                <input type="text" id="accessCode" name="accessCode" placeholder="Enter single-use code if provided"/>
+            </div>
+
+            <div class="field" th:each="q : ${questions}">
+                <div class="sec" th:text="${q.section} + ' · ' + ${q.id} + ' · ' + ${q.type}">Section · Q1 · RATING</div>
+                <label class="qlabel">
+                    <span th:text="${q.text}">Question text</span>
+                    <span class="req" th:if="${q.required}">*</span>
+                </label>
+
+                <div th:if="${q.type == 'RATING'}" class="radio-row">
+                    <label><input type="radio" th:name="'q_' + ${q.id}" value="1" th:required="${q.required}"> 1</label>
+                    <label><input type="radio" th:name="'q_' + ${q.id}" value="2"> 2</label>
+                    <label><input type="radio" th:name="'q_' + ${q.id}" value="3"> 3</label>
+                    <label><input type="radio" th:name="'q_' + ${q.id}" value="4"> 4</label>
+                    <label><input type="radio" th:name="'q_' + ${q.id}" value="5"> 5</label>
+                </div>
+
+                <div th:if="${q.type == 'MCQ'}">
+                    <select th:name="'q_' + ${q.id}" th:required="${q.required}">
+                        <option value="">-- Select an option --</option>
+                        <option th:each="opt : ${q.options}" th:value="${opt}" th:text="${opt}">Option</option>
+                    </select>
+                </div>
+
+                <div th:if="${q.type == 'TEXT'}">
+                    <textarea th:name="'q_' + ${q.id}" rows="3" placeholder="Write your anonymous comment..."
+                              th:required="${q.required}"></textarea>
+                </div>
+            </div>
+
+            <button type="submit">Submit Anonymous Feedback</button>
+            <p class="note">Your identity, access code, IP address, and submission time are never stored with your answers.</p>
+        </form>
+    </div>
+</div>
+</body>
+</html>

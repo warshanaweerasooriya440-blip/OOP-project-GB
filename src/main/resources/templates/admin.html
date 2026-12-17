@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>G77 | Feedback System - Admin Panel</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: #f2f5fb; color: #12285a; }
+        .top { background: #fff; display: flex; align-items: center; justify-content: space-between; padding: 12px 24px; }
+        .brand { display: flex; align-items: center; gap: 14px; }
+        .logo { background: #2447a6; color: #fff; font-weight: 700; padding: 10px 12px; border-radius: 8px; }
+        .brand-title { font-weight: 700; font-size: 17px; }
+        .brand-sub { font-size: 10px; letter-spacing: 0.5px; color: #5d78b4; text-transform: uppercase; }
+        .pill { background: #eaf0ff; font-weight: 700; font-size: 12px; padding: 7px 14px; border-radius: 16px; }
+        .tabs { background: #dcdcdc; border-top: 1px solid #c9c9c9; border-bottom: 1px solid #c9c9c9; padding: 3px 6px; display: flex; gap: 2px; flex-wrap: wrap; }
+        .tabs a { color: #222; text-decoration: none; font-size: 12px; padding: 3px 7px; border: 1px solid #bdbdbd; background: #ececec; }
+        .tabs a.active { background: #fff; border-color: #4aa8d8; }
+        main { padding: 24px 28px 40px; }
+        h1 { margin: 6px 0 2px; font-size: 26px; }
+        .sub { margin: 0 0 18px; color: #5d78b4; font-size: 13px; }
+        .cards { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; }
+        .card { background: #fff; border: 1px solid #e0e6f2; border-radius: 12px; padding: 16px 20px; min-width: 190px; }
+        .card .label { font-size: 11px; font-weight: 700; color: #4b5f8e; text-transform: uppercase; }
+        .card .num { font-size: 32px; font-weight: 700; color: #2447a6; margin: 6px 0; }
+        .card .hint { font-size: 11px; color: #8a99bb; }
+        .wide { background: #fff; border: 1px solid #e0e6f2; border-radius: 12px; padding: 16px 20px; }
+        .toolbar { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 12px; }
+        .btn { display: inline-block; background: #2447a6; color: #fff; border: 0; border-radius: 6px; padding: 8px 16px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
+        .btn.light { background: #e8edf7; color: #12285a; }
+        .btn.small { padding: 4px 10px; font-size: 11px; }
+        details { position: relative; }
+        summary { list-style: none; cursor: pointer; }
+        summary::-webkit-details-marker { display: none; }
+        .formbox { position: absolute; z-index: 5; top: 38px; left: 0; width: 330px; background: #fff; border: 1px solid #cfd8ea; border-radius: 10px; padding: 14px; box-shadow: 0 6px 18px rgba(18, 40, 90, 0.15); }
+        .formbox label { display: block; font-size: 11px; font-weight: 700; margin-bottom: 9px; }
+        .formbox input, .formbox select, .formbox textarea { display: block; width: 100%; margin-top: 3px; padding: 6px 8px; border: 1px solid #c3cde3; border-radius: 6px; font-family: inherit; font-size: 12px; }
+        .formbox .check { font-weight: 400; }
+        .formbox .check input { display: inline; width: auto; margin-right: 6px; }
+        .formbox .fl { font-size: 11px; font-weight: 700; margin-bottom: 9px; }
+        .qlist { max-height: 110px; overflow-y: auto; border: 1px solid #c3cde3; border-radius: 6px; padding: 6px 8px; margin-top: 3px; font-weight: 400; }
+        .qlist div { margin-bottom: 4px; }
+        .qlist label { margin-bottom: 0; }
+        table.grid { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #dde3ee; font-size: 12px; }
+        table.grid th { background: #e9e9e9; padding: 7px 8px; border: 1px solid #dde3ee; text-align: center; }
+        table.grid td { padding: 6px 8px; border: 1px solid #eef1f7; text-align: center; }
+        table.grid tbody tr:nth-child(even) { background: #f7f9fc; }
+        td.empty { padding: 60px 8px; color: #4b5f8e; }
+        form.inline { display: inline; }
+        .alert { border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; font-size: 13px; }
+        .alert.error { background: #fdecea; border: 1px solid #f3b6b0; color: #8a1f17; }
+        .alert.ok { background: #e8f5ea; border: 1px solid #b4dbb9; color: #1d5a27; }
+        .alert ul { margin: 0; padding-left: 18px; }
+        .codegrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; margin: 12px 0; font-family: Consolas, monospace; font-size: 13px; }
+        .codegrid span { background: #f2f5fb; border: 1px solid #dde3ee; border-radius: 6px; padding: 5px 8px; text-align: center; }
+        input.count { width: 64px; padding: 3px 5px; }
+        .warn { color: #8a5a00; font-size: 12px; }
+        @media print { .top, .tabs, table, .btn, .alert { display: none; } }
+        .badge { padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 700; background: #eaf0ff; }
+        .badge.REJECTED, .badge.FAILED, .badge.EMAIL_FAILURE { background: #fdecea; color: #8a1f17; }
+        .badge.APPROVED, .badge.SENT { background: #dff3e3; color: #1d5a27; }
+        .badge.RETRYING, .badge.LOW_RESPONSES, .badge.PENDING_APPROVAL, .badge.DRAFT { background: #fff3d6; color: #7a5200; }
+        .badge.OPEN { background: #dff3e3; color: #1d5a27; }
+        .badge.CLOSED { background: #eee; color: #555; }
+    </style>
+</head>
+<body>
+
+<div class="top">
+    <div class="brand">
+        <div class="logo">G77</div>
+        <div>
+            <div class="brand-title">Feedback Management System</div>
+            <div class="brand-sub">Administration Console</div>
+        </div>
+    </div>
+    <div class="pill">&#9679; Administrator</div>
+</div>
+
+<nav class="tabs">
+    <a th:href="@{/(tab='dashboard')}" th:classappend="${tab == 'dashboard'} ? 'active'">Dashboard</a>
+    <a th:href="@{/(tab='modules')}" th:classappend="${tab == 'modules'} ? 'active'">Modules</a>
+    <a th:href="@{/(tab='lics')}" th:classappend="${tab == 'lics'} ? 'active'">Lecturers / LICs</a>
+    <a th:href="@{/(tab='semesters')}" th:classappend="${tab == 'semesters'} ? 'active'">Semesters</a>
+    <a th:href="@{/(tab='questions')}" th:classappend="${tab == 'questions'} ? 'active'">Questions</a>
+    <a th:href="@{/(tab='sessions')}" th:classappend="${tab == 'sessions'} ? 'active'">Feedback Sessions</a>
+    <a th:href="@{/(tab='codes')}" th:classappend="${tab == 'codes'} ? 'active'">Access Codes</a>
+    <a th:href="@{/(tab='alerts')}" th:classappend="${tab == 'alerts'} ? 'active'">Alerts</a>
+    <a th:href="@{/(tab='reports')}" th:classappend="${tab == 'reports'} ? 'active'">Reports</a>
+    <a th:href="@{/(tab='delivery')}" th:classappend="${tab == 'delivery'} ? 'active'">Delivery Status</a>
+</nav>
+
+<main>
+    <div class="alert error" th:if="${errors != null}">
+        <ul><li th:each="e : ${errors}" th:text="${e}">error</li></ul>
+    </div>
+    <div class="alert ok" th:if="${message != null}" th:text="${message}">done</div>
+
+    <section th:if="${tab == 'dashboard'}">
+        <h1>Dashboard</h1>
+        <p class="sub">A quick overview of your feedback administration system.</p>
+        <div class="cards">
+            <div class="card"><div class="label">Modules</div><div class="num" th:text="${#lists.size(modules)}">0</div><div class="hint">Academic modules</div></div>
+            <div class="card"><div class="label">Lecturers / LICs</div><div class="num" th:text="${#lists.size(lics)}">0</div><div class="hint">Registered lecturers</div></div>
+            <div class="card"><div class="label">Semesters</div><div class="num" th:text="${#lists.size(semesters)}">0</div><div class="hint">Academic periods</div></div>
+            <div class="card"><div class="label">Questions</div><div class="num" th:text="${#lists.size(questions)}">0</div><div class="hint">Question bank items</div></div>
+            <div class="card"><div class="label">Feedback sessions</div><div class="num" th:text="${#lists.size(sessions)}">0</div><div class="hint">Created sessions</div></div>
+            <div class="card"><div class="label">Alerts</div><div class="num" th:text="${#lists.size(alerts)}">0</div><div class="hint">Need your attention</div></div>
+            <div class="card"><div class="label">Reports</div><div class="num" th:text="${#lists.size(reports)}">0</div><div class="hint">Generated reports</div></div>
+        </div>
+        <div class="wide">
+            <strong>Getting started</strong>
+            <p class="sub">Use the tabs above to manage modules, lecturers, semesters, questions and feedback sessions.</p>
+        </div>
+    </section>
+
+    <section th:if="${tab == 'modules'}">
+        <h1>Module Management</h1>
+        <p class="sub">Create and manage course modules.</p>
+        <div class="toolbar">
+            <details>
+                <summary class="btn">+ Add New</summary>
+                <form class="formbox" method="post" th:action="@{/modules}">
+                    <label>Code<input name="code" placeholder="EC1022" required="required" /></label>
+                    <label>Module name<input name="name" required="required" /></label>
+                    <label>Level (1 to 4)<input name="level" type="number" min="1" max="4" value="1" required="required" /></label>
+                    <button class="btn" type="submit">Save</button>
+                </form>
+            </details>
+            <button class="btn light" type="submit" form="deactModule">Deactivate Selected</button>
+        </div>
+        <form id="deactModule" method="post" th:action="@{/modules/deactivate}"></form>
+        <table class="grid">
+            <thead><tr><th></th><th>Code</th><th>Module Name</th><th>Level</th><th>Active</th><th>Actions</th></tr></thead>
+            <tbody>
+                <tr th:each="m : ${modules}">
+                    <td><input type="radio" name="code" th:value="${m.code}" form="deactModule" required="required" /></td>
+                    <td th:text="${m.code}">EC1022</td>
+                    <td th:text="${m.name}">Name</td>
+                    <td th:text="${m.level}">1</td>
+                    <td th:text="${m.active}">true</td>
+                    <td><details>
+                        <summary class="btn light">Edit</summary>
+                        <form class="formbox" method="post" th:action="@{/modules/update}">
+                            <input type="hidden" name="code" th:value="${m.code}" />
+                            <label>Module name<input name="name" th:value="${m.name}" required="required" /></label>
+                            <label>Level (1 to 4)<input name="level" type="number" min="1" max="4" th:value="${m.level}" required="required" /></label>
+                            <button class="btn" type="submit">Save changes</button>
+                        </form>
+                    </details></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(modules)}"><td colspan="6" class="empty">No records available yet.</td></tr>
+            </tbody>
+        </table>
+    </section>
+        <!-- ================= LECTURERS / LICS ================= -->
+    <section th:if="${tab == 'lics'}">
+        <h1>Lecturer Management</h1>
+        <p class="sub">Manage Lecturers in Charge (LICs).</p>
+
+        <div class="toolbar">
+            <details>
+                <summary class="btn">+ Add New</summary>
+                <form class="formbox" method="post" th:action="@{/lics}">
+                    <label>Name
+                        <input name="name" required="required" />
+                    </label>
+                    <label>Email
+                        <input name="email" type="email" required="required" />
+                    </label>
+                    <button class="btn" type="submit">Save</button>
+                </form>
+            </details>
+            <button class="btn light" type="submit" form="deactLic">Deactivate Selected</button>
+        </div>
+
+        <form id="deactLic" method="post" th:action="@{/lics/deactivate}"></form>
+
+        <table class="grid">
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>LIC ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Active</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="l : ${lics}">
+                    <td>
+                        <input type="radio" name="id"
+                               th:value="${l.userId}"
+                               form="deactLic" required="required" />
+                    </td>
+                    <td th:text="${l.userId}">LIC-0001</td>
+                    <td th:text="${l.name}">Name</td>
+                    <td th:text="${l.email}">mail</td>
+                    <td th:text="${l.active}">true</td>
+                    <td>
+                        <details>
+                            <summary class="btn small light">Edit</summary>
+                            <form class="formbox" method="post"
+                                  th:action="@{/lics/update}">
+                                <input type="hidden" name="id"
+                                       th:value="${l.userId}" />
+                                <label>Name
+                                    <input name="name" th:value="${l.name}"
+                                           required="required" />
+                                </label>
+                                <label>Email
+                                    <input name="email" type="email"
+                                           th:value="${l.email}"
+                                           required="required" />
+                                </label>
+                                <button class="btn" type="submit">
+                                    Save changes
+                                </button>
+                            </form>
+                        </details>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(lics)}">
+                    <td colspan="6" class="empty">
+                        No records available yet.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+
+    <!-- ================= SEMESTERS ================= -->
+    <section th:if="${tab == 'semesters'}">
+        <h1>Semester Management</h1>
+        <p class="sub">Create academic semesters.</p>
+
+        <div class="toolbar">
+            <details>
+                <summary class="btn">+ Add New</summary>
+                <form class="formbox" method="post" th:action="@{/semesters}">
+                    <label>Year
+                        <input name="year" type="number"
+                               min="2000" max="2100"
+                               value="2026" required="required" />
+                    </label>
+                    <label>Semester number (1 or 2)
+                        <input name="semesterNumber" type="number"
+                               min="1" max="2"
+                               value="1" required="required" />
+                    </label>
+                    <button class="btn" type="submit">Save</button>
+                </form>
+            </details>
+        </div>
+
+        <table class="grid">
+            <thead>
+                <tr>
+                    <th>Semester</th>
+                    <th>Year</th>
+                    <th>Semester No.</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="s : ${semesters}">
+                    <td th:text="${s.label}">2026 Semester 1</td>
+                    <td th:text="${s.year}">2026</td>
+                    <td th:text="${s.semesterNumber}">1</td>
+                    <td>
+                        <details>
+                            <summary class="btn small light">Edit</summary>
+                            <form class="formbox" method="post"
+                                  th:action="@{/semesters/update}">
+                                <input type="hidden" name="oldYear"
+                                       th:value="${s.year}" />
+                                <input type="hidden"
+                                       name="oldSemesterNumber"
+                                       th:value="${s.semesterNumber}" />
+
+                                <label>Year
+                                    <input name="year" type="number"
+                                           min="2000" max="2100"
+                                           th:value="${s.year}"
+                                           required="required" />
+                                </label>
+                                <label>Semester number
+                                    <input name="semesterNumber"
+                                           type="number" min="1" max="2"
+                                           th:value="${s.semesterNumber}"
+                                           required="required" />
+                                </label>
+                                <button class="btn" type="submit">
+                                    Save changes
+                                </button>
+                            </form>
+                        </details>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(semesters)}">
+                    <td colspan="4" class="empty">
+                        No records available yet.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+
+    <!-- ================= QUESTIONS ================= -->
+    <section th:if="${tab == 'questions'}">
+        <h1>Question Bank</h1>
+        <p class="sub">Create and manage reusable feedback questions.</p>
+
+        <div class="toolbar">
+            <details>
+                <summary class="btn">+ Add New</summary>
+                <form class="formbox" method="post"
+                      th:action="@{/questions}">
+                    <label>Type
+                        <select name="type">
+                            <option value="RATING">Rating (1 to 5)</option>
+                            <option value="MULTIPLE_CHOICE">Multiple choice</option>
+                            <option value="TEXT">Free text</option>
+                        </select>
+                    </label>
+                    <label>Question text
+                        <input name="text" required="required" />
+                    </label>
+                    <label>Section
+                        <input name="section" placeholder="LECTURER"
+                               required="required" />
+                    </label>
+                    <label>Options (multiple choice only, one per line)
+                        <textarea name="options" rows="3"></textarea>
+                    </label>
+                    <label>Maximum answer length
+                        <input name="maxLength" type="number"
+                               min="1" max="1000" placeholder="250" />
+                    </label>
+                    <label class="check">
+                        <input type="checkbox" name="compulsory"
+                               value="true" /> Compulsory
+                    </label>
+                    <button class="btn" type="submit">Save</button>
+                </form>
+            </details>
+            <button class="btn light" type="submit"
+                    form="deactQuestion">Deactivate Selected</button>
+        </div>
+
+        <form id="deactQuestion" method="post"
+              th:action="@{/questions/deactivate}"></form>
+
+        <table class="grid">
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>Question ID</th>
+                    <th>Question</th>
+                    <th>Type</th>
+                    <th>Section</th>
+                    <th>Compulsory</th>
+                    <th>Active</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="q : ${questions}">
+                    <td>
+                        <input type="radio" name="id"
+                               th:value="${q.id}"
+                               form="deactQuestion" required="required" />
+                    </td>
+                    <td th:text="${q.id}">Q-0001</td>
+                    <td th:text="${q.question}">Text</td>
+                    <td th:text="${qtype[q.id]}">Type</td>
+                    <td th:text="${q.sectionType}">Section</td>
+                    <td th:text="${q.compulsory}">true</td>
+                    <td th:text="${q.active}">true</td>
+                    <td>
+                        <details>
+                            <summary class="btn small light">Edit</summary>
+                            <form class="formbox" method="post"
+                                  th:action="@{/questions/update}">
+                                <input type="hidden" name="id"
+                                       th:value="${q.id}" />
+
+                                <label>Type
+                                    <select disabled="disabled">
+                                        <option value="RATING"
+                                            th:selected="${qtype[q.id] == 'Rating (1 to 5)'}">
+                                            Rating
+                                        </option>
+                                        <option value="MULTIPLE_CHOICE"
+                                            th:selected="${qtype[q.id] == 'Multiple choice'}">
+                                            Multiple choice
+                                        </option>
+                                        <option value="TEXT"
+                                            th:selected="${qtype[q.id] == 'Free text'}">
+                                            Free text
+                                        </option>
+                                    </select>
+                                    <input type="hidden" name="type"
+                                        th:value="${qtype[q.id] == 'Rating (1 to 5)' ? 'RATING' : (qtype[q.id] == 'Multiple choice' ? 'MULTIPLE_CHOICE' : 'TEXT')}" />
+                                </label>
+
+                                <label>Question text
+                                    <input name="text" th:value="${q.question}"
+                                           required="required" />
+                                </label>
+                                <label>Section
+                                    <input name="section"
+                                           th:value="${q.sectionType}"
+                                           required="required" />
+                                </label>
+                                <label>Options (one per line)
+                                    <textarea name="options" rows="3"
+                                        th:text="${questionOptions[q.id]}"></textarea>
+                                </label>
+                                <label>Maximum answer length
+                                    <input name="maxLength" type="number"
+                                           min="1" max="1000"
+                                           th:value="${questionMaxLengths[q.id]}" />
+                                </label>
+                                <label class="check">
+                                    <input type="checkbox" name="compulsory"
+                                           value="true"
+                                           th:checked="${q.compulsory}" />
+                                    Compulsory
+                                </label>
+                                <button class="btn" type="submit">
+                                    Save changes
+                                </button>
+                            </form>
+                        </details>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(questions)}">
+                    <td colspan="8" class="empty">
+                        No records available yet.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+
+    <!-- ================= FEEDBACK SESSIONS ================= -->
+    <section th:if="${tab == 'sessions'}">
+        <h1>Feedback Sessions</h1>
+        <p class="sub">Create sessions, assign questions, open and close them.</p>
+
+        <div class="toolbar">
+            <details>
+                <summary class="btn">+ Add New</summary>
+                <form class="formbox" method="post"
+                      th:action="@{/sessions}">
+                    <label>Module
+                        <select name="moduleCode" required="required">
+                            <option th:each="m : ${activeModules}"
+                                    th:value="${m.code}"
+                                    th:text="${m.code + ' - ' + m.name}">
+                                EC1022
+                            </option>
+                        </select>
+                    </label>
+                    <label>Lecturer (LIC)
+                        <select name="licId" required="required">
+                            <option th:each="l : ${activeLics}"
+                                    th:value="${l.userId}"
+                                    th:text="${l.name}">Name</option>
+                        </select>
+                    </label>
+                    <label>Semester
+                        <select name="semester" required="required">
+                            <option th:each="s : ${semesters}"
+                                    th:value="|${s.year}-${s.semesterNumber}|"
+                                    th:text="${s.label}">
+                                2026 Semester 1
+                            </option>
+                        </select>
+                    </label>
+                    <label>Open date
+                        <input name="openDate" type="date"
+                               required="required" />
+                    </label>
+                    <label>Close date
+                        <input name="closeDate" type="date"
+                               required="required" />
+                    </label>
+                    <label>Enrolment count
+                        <input name="enrolmentCount" type="number"
+                               min="1" value="40" required="required" />
+                    </label>
+                    <label>Minimum responses
+                        <input name="minResponseThreshold" type="number"
+                               min="1" value="5" required="required" />
+                    </label>
+
+                    <div class="fl">Questions
+                        <div class="qlist">
+                            <div th:each="q : ${activeQuestions}">
+                                <label class="check">
+                                    <input type="checkbox" name="questionIds"
+                                           th:value="${q.id}" />
+                                    <span th:text="${q.question}">Question</span>
+                                </label>
+                            </div>
+                            <div th:if="${#lists.isEmpty(activeQuestions)}">
+                                No questions yet. Add some in the Questions tab.
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn" type="submit">Save</button>
+                </form>
+            </details>
+        </div>
+
+        <table class="grid">
+            <thead>
+                <tr>
+                    <th>Session ID</th>
+                    <th>Module</th>
+                    <th>Semester</th>
+                    <th>LIC</th>
+                    <th>Open Date</th>
+                    <th>Close Date</th>
+                    <th>Questions</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="s : ${sessions}">
+                    <td th:text="${s.sessionId}">SES-0001</td>
+                    <td th:text="${s.module.code}">EC1022</td>
+                    <td th:text="${s.semester.label}">2026 Semester 1</td>
+                    <td th:text="${s.licId}">LIC-0001</td>
+                    <td th:text="${s.openDate}">2026-12-01</td>
+                    <td th:text="${s.closeDate}">2026-12-15</td>
+                    <td th:text="${#lists.size(s.questionIds)}">0</td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${s.status.name()}"
+                              th:text="${s.status.name()}">SCHEDULED</span>
+                    </td>
+                    <td>
+                        <details th:if="${s.status.name() == 'SCHEDULED'}">
+                            <summary class="btn small light">Edit</summary>
+                            <form class="formbox" method="post"
+                                  th:action="@{/sessions/{id}/update(id=${s.sessionId})}">
+                                <input type="hidden" name="moduleCode"
+                                       th:value="${s.module.code}" />
+                                <input type="hidden" name="licId"
+                                       th:value="${s.licId}" />
+                                <input type="hidden" name="semester"
+                                       th:value="|${s.semester.year}-${s.semester.semesterNumber}|" />
+
+                                <label>Open date
+                                    <input name="openDate" type="date"
+                                           th:value="${s.openDate}"
+                                           required="required" />
+                                </label>
+                                <label>Close date
+                                    <input name="closeDate" type="date"
+                                           th:value="${s.closeDate}"
+                                           required="required" />
+                                </label>
+                                <label>Enrolment count
+                                    <input name="enrolmentCount" type="number"
+                                           min="1" th:value="${s.enrolmentCount}"
+                                           required="required" />
+                                </label>
+                                <label>Minimum responses
+                                    <input name="minResponseThreshold"
+                                           type="number" min="1"
+                                           th:value="${s.minResponseThreshold}"
+                                           required="required" />
+                                </label>
+
+                                <div class="fl">Questions
+                                    <div class="qlist">
+                                        <div th:each="q : ${activeQuestions}">
+                                            <label class="check">
+                                                <input type="checkbox"
+                                                       name="questionIds"
+                                                       th:value="${q.id}"
+                                                       th:checked="${s.questionIds.contains(q.id)}" />
+                                                <span th:text="${q.question}">Question</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button class="btn" type="submit">
+                                    Save changes
+                                </button>
+                            </form>
+                        </details>
+
+                        <form class="inline" method="post"
+                              th:if="${s.status.name() == 'SCHEDULED'}"
+                              th:action="@{/sessions/{id}/open(id=${s.sessionId})}">
+                            <button class="btn small" type="submit">Open</button>
+                        </form>
+
+                        <form class="inline" method="post"
+                              th:if="${s.status.name() != 'CLOSED'}"
+                              th:action="@{/sessions/{id}/close(id=${s.sessionId})}">
+                            <button class="btn small light" type="submit">
+                                Close
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(sessions)}">
+                    <td colspan="10" class="empty">
+                        No records available yet.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+
+    <!-- ================= ACCESS CODES ================= -->
+    <section th:if="${tab == 'codes'}">
+        <h1>Access Codes</h1>
+        <p class="sub">
+            Single-use codes for anonymous feedback. The plain codes are
+            shown once and are never stored; only a hash is kept.
+        </p>
+
+        <div class="wide" th:if="${batch != null}">
+            <strong th:text="'New codes for ' + ${batchSession}">
+                New codes
+            </strong>
+            <p class="warn">
+                Copy, download or print them now. They cannot be shown again.
+                Do not reload this page.
+            </p>
+            <div class="codegrid">
+                <span th:each="c : ${batch}" th:text="${c}">XXXXX-XXXXX</span>
+            </div>
+            <button class="btn" type="button" onclick="downloadCodes()">
+                Download CSV
+            </button>
+            <button class="btn light" type="button" onclick="window.print()">
+                Print
+            </button>
+        </div>
+
+        <br th:if="${batch != null}" />
+
+        <table class="grid">
+            <thead>
+                <tr>
+                    <th>Session ID</th>
+                    <th>Module</th>
+                    <th>Status</th>
+                    <th>Enrolment</th>
+                    <th>Codes made</th>
+                    <th>Used</th>
+                    <th>Unused</th>
+                    <th>Session link</th>
+                    <th>Session QR</th>
+                    <th>Make codes</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="r : ${codeRows}">
+                    <td th:text="${r.sessionId}">SES-0001</td>
+                    <td th:text="${r.moduleCode}">EC1022</td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${r.status}"
+                              th:text="${r.status}">OPEN</span>
+                    </td>
+                    <td th:text="${r.enrolment}">40</td>
+                    <td th:text="${r.total}">0</td>
+                    <td th:text="${r.used}">0</td>
+                    <td th:text="${r.unused}">0</td>
+                    <td><a th:href="${r.link}" th:text="${r.link}" target="_blank" rel="noopener">link</a></td>
+                    <td><a th:href="@{/codes/{id}/qr(id=${r.sessionId})}" target="_blank" rel="noopener">
+                        <img th:src="@{/codes/{id}/qr(id=${r.sessionId})}" alt="Session QR code" width="96" height="96" />
+                    </a></td>
+                    <td>
+                        <form class="inline" method="post"
+                              th:if="${r.canGenerate}"
+                              th:action="@{/codes/generate}">
+                            <input type="hidden" name="sessionId"
+                                   th:value="${r.sessionId}" />
+                            <input class="count" type="number" name="count"
+                                   min="1" th:max="${r.remaining}"
+                                   th:value="${r.remaining}" />
+                            <button class="btn small" type="submit">
+                                Generate
+                            </button>
+                        </form>
+                        <span th:unless="${r.canGenerate}">-</span>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(codeRows)}">
+                    <td colspan="10" class="empty">
+                        No sessions yet. Create one in the Feedback Sessions tab.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <p class="sub">
+            Scan the QR code to open the shared session link. It does not contain an individual access code.
+            The table shows counts only, never who used a code.
+        </p>
+    </section>
+
+
+    <!-- ================= ALERTS ================= -->
+    <section th:if="${tab == 'alerts'}">
+        <h1>Alerts</h1>
+        <p class="sub">
+            Low-response and e-mail failure alerts.
+            The other groups raise them; you only read them.
+        </p>
+
+        <table class="grid">
+            <thead>
+                <tr>
+                    <th>Alert ID</th>
+                    <th>Type</th>
+                    <th>Message</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="a : ${alerts}">
+                    <td th:text="${a.alertId}">ALT-0001</td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${a.type.name()}"
+                              th:text="${a.type.name()}">LOW_RESPONSES</span>
+                    </td>
+                    <td th:text="${a.message}">message</td>
+                    <td th:text="${a.createdDate}">2026-11-28</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(alerts)}">
+                    <td colspan="4" class="empty">
+                        No alerts. Everything is fine.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+
+    <!-- ================= REPORTS ================= -->
+    <section th:if="${tab == 'reports'}">
+        <h1>Reports</h1>
+        <p class="sub">
+            A rejected report comes back to you with the Dean's comment.
+            Regenerate it, then resubmit it for approval.
+        </p>
+
+        <table class="grid">
+            <thead>
+                <tr>
+                    <th>Report ID</th>
+                    <th>File</th>
+                    <th>Status</th>
+                    <th>Dean's comment</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="r : ${reports}">
+                    <td th:text="${r.reportId}">REP-0001</td>
+                    <td th:text="${r.fileName}">file.pdf</td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${r.status.name()}"
+                              th:text="${r.status.name()}">REJECTED</span>
+                    </td>
+                    <td th:text="${r.rejectionComment}">comment</td>
+                    <td>
+                        <form class="inline" method="post"
+                              th:if="${r.status.name() == 'REJECTED'}"
+                              th:action="@{/reports/{id}/regenerate(id=${r.reportId})}">
+                            <button class="btn small light" type="submit">
+                                Regenerate
+                            </button>
+                        </form>
+                        <form class="inline" method="post"
+                              th:if="${r.status.name() == 'REJECTED' or r.status.name() == 'DRAFT'}"
+                              th:action="@{/reports/{id}/resubmit(id=${r.reportId})}">
+                            <button class="btn small" type="submit">
+                                Resubmit
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(reports)}">
+                    <td colspan="5" class="empty">No reports yet.</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+
+    <!-- ================= DELIVERY STATUS ================= -->
+    <section th:if="${tab == 'delivery'}">
+        <h1>Delivery Status</h1>
+        <p class="sub">
+            Whether each approved report reached the LIC by e-mail.
+        </p>
+
+        <table class="grid">
+            <thead>
+                <tr>
+                    <th>Report ID</th>
+                    <th>Status</th>
+                    <th>Retries</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="d : ${deliveries}">
+                    <td th:text="${d.reportId}">REP-0001</td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${d.status.name()}"
+                              th:text="${d.status.name()}">SENT</span>
+                    </td>
+                    <td th:text="${d.retryCount}">0</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(deliveries)}">
+                    <td colspan="3" class="empty">
+                        No e-mails sent yet.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+</main>
+
+<script>
+function downloadCodes() {
+    var cells = document.querySelectorAll('.codegrid span');
+    var rows = ['code'];
+
+    cells.forEach(function (c) {
+        rows.push(c.textContent.trim());
+    });
+
+    var blob = new Blob([rows.join('\n')], {
+        type: 'text/csv'
+    });
+
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'access-codes.csv';
+
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+}
+</script>
+
+</body>
+</html>

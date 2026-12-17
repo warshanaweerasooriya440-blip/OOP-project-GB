@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dean Review Portal</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; color: #222; }
+        .wrap { max-width: 850px; margin: 0 auto; background: #fff; padding: 24px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+        .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        h1 { margin: 0; font-size: 1.4rem; color: #1a3a6b; }
+        a.logout { color: #c5221f; text-decoration: none; font-weight: bold; font-size: 0.9rem; }
+        table { width: 100%; border-collapse: collapse; margin: 12px 0 18px; font-size: 0.93rem; }
+        th, td { border: 1px solid #e0e0e0; padding: 9px 10px; text-align: left; }
+        th { background: #f1f5fb; color: #1a3a6b; }
+        .badge { padding: 3px 8px; border-radius: 10px; font-size: 0.8rem; font-weight: bold; }
+        .PENDING_APPROVAL { background: #fff8e1; color: #8d6e00; }
+        .APPROVED { background: #e6f4ea; color: #137333; }
+        .REJECTED { background: #fce8e6; color: #c5221f; }
+        textarea { width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; margin: 6px 0 12px; }
+        .btns { display: flex; gap: 10px; }
+        button { padding: 10px 18px; border: none; border-radius: 6px; color: #fff; font-size: 0.95rem; cursor: pointer; }
+        .approve { background: #137333; }
+        .reject { background: #c5221f; }
+        .msg { background: #e6f4ea; border: 1px solid #a8dab5; color: #137333; padding: 10px; border-radius: 6px; margin-bottom: 12px; }
+        .err { background: #fce8e6; border: 1px solid #f6aea9; color: #c5221f; padding: 10px; border-radius: 6px; margin-bottom: 12px; }
+        .note { background: #e8f0fe; border: 1px solid #c2d7fa; color: #1a3a6b; padding: 10px; border-radius: 6px; margin-bottom: 12px; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div class="top">
+        <h1>Dean Review Portal (G30)</h1>
+        <a class="logout" href="/logout">Logout</a>
+    </div>
+
+    <div class="msg" th:if="${message}" th:text="${message}"></div>
+    <div class="err" th:if="${error}" th:text="${error}"></div>
+    <div class="note" th:if="${notification}" th:text="${notification}"></div>
+
+    <h3>Pending Reports</h3>
+    <form method="post" action="/dean/decision">
+        <table>
+            <thead>
+            <tr>
+                <th>Select</th>
+                <th>Report ID</th>
+                <th>Module / Title</th>
+                <th>LIC</th>
+                <th>Status</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(pendingReports)}">
+                <td colspan="5">No pending reports remaining.</td>
+            </tr>
+            <tr th:each="r : ${pendingReports}">
+                <td><input type="checkbox" name="reportIds" th:value="${r.reportId}"></td>
+                <td th:text="${r.reportId}">RPT-EC1022</td>
+                <td th:text="${r.title}">Module</td>
+                <td th:text="${r.submittedBy}">LIC</td>
+                <td><span class="badge" th:classappend="${r.status}" th:text="${r.status}">PENDING</span></td>
+            </tr>
+            </tbody>
+        </table>
+
+        <label for="comment"><strong>Dean Comment</strong> (required when rejecting):</label>
+        <textarea id="comment" name="comment" rows="2" placeholder="Enter approval note or rejection reason..."></textarea>
+
+        <div class="btns">
+            <button type="submit" name="action" value="APPROVE" class="approve">Approve Selected</button>
+            <button type="submit" name="action" value="REJECT" class="reject">Reject Selected</button>
+        </div>
+    </form>
+
+    <h3 style="margin-top: 24px;">All Reports &amp; Decisions</h3>
+    <table>
+        <thead>
+        <tr>
+            <th>Report ID</th>
+            <th>Module / Title</th>
+            <th>Status</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="r : ${allReports}">
+            <td th:text="${r.reportId}">RPT</td>
+            <td th:text="${r.title}">Title</td>
+            <td><span class="badge" th:classappend="${r.status}" th:text="${r.status}">STATUS</span></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <div th:if="${!#lists.isEmpty(decisions)}">
+        <h4>Decision History</h4>
+        <ul>
+            <li th:each="d : ${decisions}" th:text="${d.reportId + ' -> ' + (d.approved ? 'APPROVED' : 'REJECTED') + ' (' + d.comment + ')'}"></li>
+        </ul>
+    </div>
+</div>
+</body>
+</html>
