@@ -1,0 +1,38 @@
+STUDENT FEEDBACK REPORT
+=======================
+Module Name       : Electrical Systems
+Module Code       : EC1022
+Lecturer          : Prof. Chulantha Kulasekere
+Semester          : 2026 Semester 2
+Response Rate     : 80.00%
+Overall Score     : 4.20 / 5
+
+1. REPORT SUMMARY
+=================
+This report presents the student feedback for Electrical Systems (EC1022).
+Number of sections: 1
+
+2. SECTION RESULTS
+==================
+Section: Lecturer Evaluation
+Average Score: 4.20 / 5
+Question Details:
+  - Q1: Explanations given by the lecturer : 4.20 / 5
+
+3. KEY STRENGTHS
+================
+- Q1: Explanations given by the lecturer (4.2)
+
+4. AREAS FOR IMPROVEMENT
+========================
+- Q1: Explanations given by the lecturer (4.2)
+
+5. ANONYMOUS STUDENT COMMENTS
+=============================
+1. [POSITIVE] Lectures are clear and very helpful.
+2. [POSITIVE] Good pace overall with great practical examples.
+3. [NEUTRAL] Would appreciate more tutorial questions.
+4. [POSITIVE] Slides are well organized and easy to follow.
+5. [NEUTRAL] Very interesting module.
+
+Generated automatically by the Student Feedback System.
